@@ -62,7 +62,8 @@ def trollface(g):
     assert len(mask) == 69 and all(len(row) == 85 for row in mask)
     colors = {'#': K, 'W': W}
     for y, row in enumerate(mask, 208):
-        for x, cell in enumerate(row, 278):
+        # PNG37 faces left. Mirror only the overlay so it faces right.
+        for x, cell in enumerate(reversed(row), 278):
             if cell != '.':
                 assert (x-320)**2 + (y-251)**2 <= 55**2
                 g.rows[y][x] = colors[cell]
