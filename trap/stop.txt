@@ -1,0 +1,8 @@
+STOP 0000007B
+
+The system detected an internal processing error.
+
+AgeNTOS
+Unable to load the boot device driver.
+
+The system is stopped.

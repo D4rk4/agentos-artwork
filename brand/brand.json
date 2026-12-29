@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "AgeNTOS",
+  "slug": "agentos",
+  "expansions": ["Age of New Technology Operation System", "Agent Operation System"],
+  "tagline": {"ru": "Одна система для человека и агента.", "en": "One system for people and agents."},
+  "positioning": "Экспериментальная ОС x86-64. Общие операции для человека через GUI и для агента через MCP — цель проекта.",
+  "paletteSource": "icons/atlas/maps/palette.txt",
+  "colors": {
+    "black": "#000000", "navy": "#000080", "teal": "#008080",
+    "purple": "#800080", "fuchsia": "#FF00FF", "silver": "#C0C0C0", "blue": "#0000FF", "yellow": "#FFFF00",
+    "cyan": "#00FFFF", "white": "#FFFFFF"
+  },
+  "themes": {
+    "night": {"background": "navy", "ink": "white", "link": "cyan", "cursor": "yellow"},
+    "lagoon": {"background": "teal", "ink": "white", "link": "yellow", "cursor": "cyan"},
+    "paper": {"background": "white", "ink": "navy", "link": "teal", "cursor": "black"},
+    "mono":  {"background": "white", "ink": "black", "link": "black", "cursor": "black"}
+  },
+  "geometry": {"mark": [16,16], "lockup": [88,16], "clearSpace": 4, "scaling": "integer-nearest"},
+  "typography": {"body": "system-ui, sans-serif", "technical": "ui-monospace, monospace", "logo": "use supplied outlines"},
+  "assets": {
+    "dark": "brand/assets/lockup-night.svg",
+    "teal": "brand/assets/lockup-lagoon.svg",
+    "light": "brand/assets/lockup-paper.svg",
+    "print": "brand/assets/lockup-mono.svg",
+    "symbol": "brand/assets/mark-night.svg",
+    "favicon": "brand/assets/agentos.ico",
+    "avatar": "brand/assets/avatar.png",
+    "social": "brand/examples/cover.png",
+    "about": "brand/examples/about.png",
+    "lakeCover": "brand/examples/lake-cover.png",
+    "lakeDesktop": "brand/examples/lake-desktop.png",
+    "desktop": "brand/examples/desktop.png",
+    "bootMenu": "boot/retrowave/menu.txt",
+    "bootAdvanced": "boot/retrowave/advanced.txt",
+    "bootSplash": "boot/retrowave/splash.bmp",
+    "bootStrip": "boot/retrowave/activity.bmp",
+    "bootFont": "boot/retrowave/font.bmp",
+    "trap": "trap/trap.txt",
+    "stop": "trap/stop.txt"
+  },
+  "fatal": {"columns": 80, "rows": 25, "foreground": "white", "background": "black", "decoration": false, "showOnlyCapturedData": true},
+  "artDirection": {
+    "cover": "1980s retrowave, striped sun, palms, city skyline, cyan perspective grid",
+    "desktop": "1990s vaporwave, teal field, portal, chrome spheres, checkerboard",
+    "shading": "ordered VGA dithering, solid lettering, no smooth gradients"
+  },
+  "avoid": ["renaming AgeNTOS", "redrawing the wordmark in a font", "smooth gradient or glow", "third-party artwork", "invented runtime state"]
+}
