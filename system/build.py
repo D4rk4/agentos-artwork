@@ -9,140 +9,28 @@ ATLAS = HERE.parent / "icons/atlas/ico"
 BLACK, WHITE, CLEAR, INVERT = range(4)
 
 
-def blank():
-    return [bytearray([CLEAR]) * 32 for _ in range(32)]
-
-
-def box(image, left, top, right, bottom, ink):
-    for row in image[top:bottom+1]:
-        row[left:right+1] = bytes([ink]) * (right-left+1)
-
-
-def stroke(image, start, end, ink=BLACK):
-    x, y = start
-    dx, dy = end[0]-x, end[1]-y
-    length = max(abs(dx), abs(dy), 1)
-    for i in range(length+1):
-        col = round(x + i*dx / length)
-        row = round(y + i*dy / length)
-        image[row][col] = ink
-
-
-def shape(image, vertices):
-    edges = list(zip(vertices, vertices[1:] + vertices[:1]))
-    for y, row in enumerate(image):
-        crossings = sorted(a + (y-b)*(c-a)/(d-b) for (a,b),(c,d) in edges
-                           if min(b,d) <= y < max(b,d))
-        for a,b in zip(crossings[::2], crossings[1::2]):
-            for x in range(round(a), round(b) + 1):
-                row[x] = WHITE
-    for start,end in edges:
-        stroke(image, start, end)
-
-
-def pointer():
-    image = blank()
-    shape(image, [(0,0),(1,0),(15,14),(9,14),(13,22),(9,24),(5,15),(0,20)])
-    return image
-
-
-def text():
-    image = blank()
-    stroke(image, (15,6), (15,26), INVERT)
-    for y,d in [(5,1), (27,-1)]:
-        for i in [-1,1]:
-            stroke(image, (15,y+d), (15+2*i,y), INVERT)
-            stroke(image, (15+2*i,y), (15+5*i,y), INVERT)
-    return image
-
-
-def cross():
-    image = blank()
-    stroke(image, (2,16), (28,16), INVERT)
-    stroke(image, (15,3), (15,29), INVERT)
-    for x in (4,26):
-        stroke(image, (x,14), (x,18), INVERT)
-    for y in (5,27):
-        stroke(image, (13,y), (17,y), INVERT)
-    return image
-
-
-def wait():
-    image = blank()
-    shape(image, [(8,6),(24,6),(24,9),(18,16),(24,23),(24,26),(8,26),(8,23),
-                  (14,16),(8,9)])
-    for top in [3,26]:
-        box(image, 6,top,26,top+3,BLACK)
-        box(image, 8,top+1,24,top+1,WHITE)
-    for i in range(5):
-        box(image, 12+i,10+i,20-i,10+i,BLACK)
-        box(image, 11+i,24-i,21-i,24-i,BLACK)
-    image[16][16] = image[18][16] = BLACK
-    return image
-
-
-def up():
-    image = blank()
-    shape(image, [(7,0),(14,9),(10,9),(10,23),(4,23),(4,9),(0,9)])
-    return image
-
-
-def drag():
-    image = blank()
-    box(image, 2,2,23,19,BLACK)
-    box(image, 3,3,22,18,WHITE)
-    box(image, 3,4,22,6,BLACK)
-    box(image, 4,5,6,5,WHITE)
-    box(image, 20,5,21,5,WHITE)
-    shape(image, [(8,8),(9,8),(24,22),(17,22),(21,29),(18,31),(13,23),(8,27)])
-    return image
-
-
-def move():
-    image = blank()
-    # Four heads around (14,16), with a single continuous white shaft.
-    quarter = [(0,-13),(5,-8),(2,-8),(2,-2),(8,-2),(8,-5)]
-    points = []
-    for _ in range(4):
-        points.extend((14+x,16+y) for x,y in quarter)
-        quarter = [(-y,x) for x,y in quarter]
-    shape(image, points)
-    return image
-
-
-def resize(horizontal):
-    image = blank()
-    length = 13 if horizontal else 10
-    head = [(length,0),(length-5,5),(length-5,2),
-            (5-length,2),(5-length,5)]
-    points = head + [(-x,-y) for x,y in head]
-    if horizontal:
-        shape(image, [(17+x,8+y) for x,y in points])
-    else:
-        shape(image, [(14+y,10+x) for x,y in points])
-    return image
-
-
-def diagonal(mirror):
-    image = blank()
-    points = [(7,6),(16,6),(13,9),(21,17),(24,14),
-              (24,23),(15,23),(18,20),(10,12),(7,15)]
-    shape(image, [(31-x if mirror else x,y) for x,y in points])
-    return image
-
-
 def resources():
-    yield "NORMAL", (0,0), pointer()
-    yield "IBEAM", (15,16), text()
-    yield "WAIT", (16,16), wait()
-    yield "CROSS", (15,16), cross()
-    yield "UP", (7,0), up()
-    yield "SIZE", (14,16), move()
-    yield "ICON", (8,8), drag()
-    yield "SIZENWSE", (7,6), diagonal(False)
-    yield "SIZENESW", (24,6), diagonal(True)
-    yield "SIZEWE", (17,8), resize(True)
-    yield "SIZENS", (14,10), resize(False)
+    """Place the X11 pixel masters relative to the existing Win16 hotspots."""
+    ink = {".": CLEAR, "B": BLACK, "W": WHITE, "X": INVERT}
+    masters = (HERE / "x11.txt").read_text(encoding="ascii").strip().split("\n\n")
+    expected = ("NORMAL", "IBEAM", "WAIT", "CROSS", "UP", "SIZE", "ICON",
+                "SIZENWSE", "SIZENESW", "SIZEWE", "SIZENS")
+    for block, role in zip(masters, expected, strict=True):
+        header, *rows = block.splitlines()
+        name, *fields = header.split()
+        hx, hy, left, top = map(int, fields)
+        assert name == role and 0 <= hx < 32 and 0 <= hy < 32
+        assert rows and 0 <= top <= 32-len(rows) and 0 <= left <= 32-len(rows[0])
+        image = [bytearray([CLEAR]) * 32 for _ in range(32)]
+        for y, row in enumerate(rows, top):
+            assert len(row) == len(rows[0])
+            image[y][left:left+len(row)] = bytes(ink[c] for c in row)
+        if name in ("IBEAM", "CROSS"):
+            assert image[hy][hx] == INVERT
+            assert all(set(row) <= {CLEAR, INVERT} for row in image)
+        else:
+            assert image[hy][hx] in (BLACK, WHITE)
+        yield name, (hx, hy), image
 
 
 def directory(kind, colors, fields, size):
@@ -212,6 +100,32 @@ def generate():
         yield name + ".ICO", data
 
 
+def cursor_table(files):
+    """Match the FNV-1a resource catalog used by AgeNTOS."""
+    lines = ["// Generated by system/build.py. IDs 32512..=32516 and 32640..=32645.",
+             "pub const CURSORS: &[(&str, u64)] = &["]
+    for name, data in files:
+        if name.endswith(".CUR"):
+            checksum = 0xcbf29ce484222325
+            for b in data:
+                checksum = ((checksum ^ b) * 0x100000001b3) & 0xffffffffffffffff
+            lines.append(f'    ("system/{name}", 0x{checksum:016x}),')
+    return ("\n".join(lines) + "\n];\n").encode("ascii")
+
+
 if __name__ == "__main__":
-    for name, data in generate():
-        (HERE / name).write_bytes(data)
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verify files without writing")
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("run without -O")
+    files = list(generate())
+    files.append(("cursors.rs", cursor_table(files)))
+    for name, data in files:
+        path = HERE / name
+        if not args.check:
+            path.write_bytes(data)
+        if not path.is_file() or path.read_bytes() != data:
+            raise SystemExit(f"Missing or outdated: {name}")
+    print("Verified 11 CUR, 5 ICO and the Rust cursor catalog.")
