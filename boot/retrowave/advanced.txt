@@ -1,0 +1,20 @@
+
+AgeNTOS Advanced Options Menu
+
+
+     Boot Normally
+     Enable Boot Logging
+     Return to OS Choices Menu
+
+
+Use the up and down arrow keys to move the highlight to your choice.
+Press ENTER to choose.
+
+
+
+
+
+
+
+
+Press ESC to return to the OS Choices Menu.

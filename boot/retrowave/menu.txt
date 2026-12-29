@@ -1,0 +1,20 @@
+
+Please select the operating system to start:
+
+
+     AgeNTOS
+     AgeNTOS (Boot Logging)
+
+
+
+Use the up and down arrow keys to move the highlight to your choice.
+Press ENTER to choose.
+
+
+Seconds until highlighted choice will be started automatically: 3
+
+
+
+
+
+For troubleshooting and advanced startup options, press F8.
