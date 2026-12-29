@@ -2,7 +2,7 @@
 import struct
 from itertools import groupby
 
-from identity import Grid, PAL, ROOT, X, logo
+from identity import Grid, PAL, ROOT, logo
 from retrowave import star, sun, palm
 from specimens import GLYPHS, label
 from atlas_base import K, N, T, B, F, C, W, Y, P, S
@@ -57,17 +57,15 @@ def bmp(g):
 
 
 def trollface(g):
-    """Keep the original sunset scanlines inside the new silhouette."""
+    """Overlay the indexed PNG37 artwork without replacing the sun or its gaps."""
     mask = (ROOT / 'boot/retrowave/trollface.mask').read_text(encoding='ascii').splitlines()
-    assert len(mask) == 84 and all(len(row) == 111 for row in mask)
-    sunset = Grid(111, 111)
-    sun(sunset, 55, 55, 55)
-    for y, row in enumerate(mask):
-        colors = {'.': X, '#': K, '+': sunset.rows[y][55]}
-        for x, cell in enumerate(row):
-            ink = colors[cell]
-            if ink != X:
-                g.rows[196+y][265+x] = ink
+    assert len(mask) == 69 and all(len(row) == 85 for row in mask)
+    colors = {'#': K, 'W': W}
+    for y, row in enumerate(mask, 208):
+        for x, cell in enumerate(row, 278):
+            if cell != '.':
+                assert (x-320)**2 + (y-251)**2 <= 55**2
+                g.rows[y][x] = colors[cell]
 
 
 def splash():
@@ -81,6 +79,7 @@ def splash():
     g.paste(title, 144, 158, 2)
     for y, color in [(217, P),(243, T),(266, C),(280, N),(298, K)]:
         g.box(0, y, 640, 480-y, color)
+    sun(g, 320, 251, 55)
     trollface(g)
     g.box(0, 280, 640, 66, K)
     for y in range(66):
